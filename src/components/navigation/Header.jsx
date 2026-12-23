@@ -68,7 +68,7 @@ const MEGA_MENUS = {
     ],
   },
   special: {
-    title: 'Special Collection',
+    title: 'Xualkuchi Collection',
     tagline: 'Celebratory Rongali Bihu, Puja, and seasonal artisan edits.',
     route: '/collections/special',
     feature: {
@@ -181,6 +181,9 @@ export function Header() {
     return ()=>desktop.removeEventListener('change',close);
   },[setIsMobileMenuOpen]);
   const [mobileExpanded, setMobileExpanded] = useState(null);
+  const hoverTimer = React.useRef(null);
+  const cancelHover = () => clearTimeout(hoverTimer.current);
+  useEffect(() => () => clearTimeout(hoverTimer.current), []);
 
   useEffect(() => {
     if (!accountMenuOpen) return;
@@ -227,7 +230,7 @@ export function Header() {
   const navItems = [
     { key: 'home', label: 'Home', to: '/' },
     { key: 'general', label: 'General Collection', to: '/collections/general', hasMega: true },
-    { key: 'special', label: 'Special Collection', to: '/collections/special', hasMega: true },
+    { key: 'special', label: 'Xualkuchi Collection', to: '/collections/special', hasMega: true },
     { key: 'wedding', label: 'Wedding Special', to: '/collections/wedding-special', hasMega: true },
     { key: 'lounge', label: 'Premium Lounge', to: '/collections/premium-lounge', hasMega: true },
     { key: 'designers', label: 'Designers', to: '/designers', hasMega: true },
@@ -265,6 +268,8 @@ export function Header() {
         onMouseLeave={() => setActiveMega(null)}
         onKeyDown={e => {
           if (e.key === 'Escape') {
+            cancelHover();
+            if (activeMega) document.getElementById(`toggle-${activeMega}`)?.focus();
             if (accountMenuOpen) accountRef.current?.querySelector('button')?.focus();
             setActiveMega(null);
             setAccountMenuOpen(false);
@@ -435,9 +440,22 @@ export function Header() {
             return (
               <div key={item.key} className="xipini-nav-item"
                 data-highlight={activeMega ? open : current}
-                onMouseEnter={() => {
-                  setAccountMenuOpen(false);
-                  setActiveMega(item.hasMega ? item.key : null);
+                onPointerEnter={event => {
+                  if (event.pointerType !== 'mouse') return;
+                  cancelHover();
+                  hoverTimer.current = setTimeout(() => {
+                    setAccountMenuOpen(false);
+                    setActiveMega(item.hasMega ? item.key : null);
+                  }, 160);
+                }}
+                onPointerLeave={cancelHover}
+                onPointerDown={cancelHover}
+                onKeyDown={event => {
+                  if (!item.hasMega || event.key !== 'ArrowDown') return;
+                  event.preventDefault();
+                  cancelHover();
+                  setActiveMega(item.key);
+                  requestAnimationFrame(() => document.querySelector(`#submenu-${item.key} a`)?.focus());
                 }}>
                 <Link to={item.to} aria-current={current ? 'page' : undefined}
                   onFocus={() => { if (!open) setActiveMega(null); }}>
@@ -445,8 +463,13 @@ export function Header() {
                 </Link>
                 {item.hasMega && (
                   <button type="button" aria-label={'Toggle ' + item.label + ' submenu'}
+                    id={`toggle-${item.key}`}
+                    aria-controls={open ? `submenu-${item.key}` : undefined}
                     aria-expanded={open}
-                    onClick={() => setActiveMega(open ? null : item.key)}>
+                    onClick={() => {
+                      cancelHover();
+                      setActiveMega(open ? null : item.key);
+                    }}>
                     <ChevronDown size={14} aria-hidden="true" />
                   </button>
                 )}
@@ -460,6 +483,9 @@ export function Header() {
           {activeMega && (
             <motion.div
               key={activeMega}
+              id={`submenu-${activeMega}`}
+              aria-labelledby={`toggle-${activeMega}`}
+              role="region"
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
@@ -753,7 +779,7 @@ export function Header() {
             transition={{ type: 'spring', stiffness: 300, damping: 32 }}
             className="fixed inset-0 z-50 bg-ivory text-charcoal lg:hidden flex flex-col overflow-y-auto"
           >
-            <div className="xipini-masthead flex items-center justify-between px-5 py-4 border-b border-champagne">
+            <div className="xipini-masthead sticky top-0 z-10 bg-ivory flex items-center justify-between px-5 py-4 border-b border-champagne">
               <XipiniLogo />
               <button
                 type="button"
@@ -763,7 +789,9 @@ export function Header() {
                 <X className="w-6 h-6 text-burgundy" />
               </button>
             </div>
-            <div className="p-5 space-y-2 flex-1">
+            <div className="p-5 flex-1" onClick={event => {
+              if (event.target.closest('a')) setIsMobileMenuOpen(false);
+            }}>
               {navItems.map((item) => {
                 const isActive =
                   item.to === '/'
@@ -773,38 +801,39 @@ export function Header() {
                 const expanded = mobileExpanded === item.key;
 
                 return (
-                  <div key={item.key} className="border-b border-champagne/60 pb-2">
-                    <div className="flex items-center justify-between py-2">
+                  <div key={item.key} className="border-b border-champagne">
+                    {item.hasMega ? (
+                      <button
+                        type="button"
+                        onClick={() => setMobileExpanded(expanded ? null : item.key)}
+                        aria-expanded={expanded}
+                        aria-controls={expanded ? `mobile-${item.key}` : undefined}
+                        className={`flex w-full items-center justify-between gap-3 py-3 text-left font-display text-xl ${expanded || isActive ? 'text-burgundy font-semibold' : 'text-charcoal'}`}
+                      >
+                        {item.label}
+                        <span className={`rounded-full p-2 ${expanded ? 'bg-burgundy text-ivory' : 'bg-champagne/40 text-burgundy'}`}>
+                          <ChevronDown aria-hidden="true" className={`w-4 h-4 transition-transform ${expanded ? 'rotate-180' : ''}`} />
+                        </span>
+                      </button>
+                    ) : (
                       <Link
                         to={item.to}
-                        className={`font-display text-xl ${
+                        aria-current={isActive ? 'page' : undefined}
+                        className={`block py-4 font-display text-xl ${
                           isActive ? 'text-burgundy font-semibold' : 'text-charcoal'
                         }`}
                       >
                         {item.label}
                       </Link>
-                      {(mega || item.key === 'designers') && (
-                        <button
-                          type="button"
-                          onClick={() => setMobileExpanded(expanded ? null : item.key)}
-                          aria-expanded={expanded}
-                          className={`p-2 rounded-full border ${
-                            expanded
-                              ? 'bg-burgundy text-ivory border-burgundy'
-                              : 'border-champagne text-burgundy'
-                          }`}
-                          aria-label={`Expand ${item.label} submenu`}
-                        >
-                          <ChevronDown
-                            className={`w-4 h-4 transition-transform ${expanded ? 'rotate-180' : ''}`}
-                          />
-                        </button>
-                      )}
-                    </div>
+                    )}
 
-                    {expanded && mega && (
-                      <div className="woven-menu mt-1 mb-3 p-3 border-l-2 border-gold space-y-3">
-                        {mega.columns.map((col) => (
+                    {expanded && (
+                      <div id={`mobile-${item.key}`} className="woven-menu mb-3 p-3 border-l-2 border-gold space-y-3">
+                        <Link to={item.to} className="flex min-h-11 items-center justify-between px-3 bg-burgundy text-ivory text-sm font-medium rounded-md">
+                          {mega ? 'View full collection' : 'View all designers'}
+                          <ArrowRight size={16} aria-hidden="true" />
+                        </Link>
+                        {mega ? mega.columns.map((col) => (
                           <div key={col.title} className="space-y-1.5">
                             <p className="text-[10px] uppercase tracking-widest text-gold-dark font-semibold">
                               {col.title}
@@ -815,7 +844,8 @@ export function Header() {
                                 <Link
                                   key={lk.label}
                                   to={lk.to}
-                                  className={`block px-3 py-2 text-xs border ${
+                                  aria-current={activeSub ? 'page' : undefined}
+                                  className={`flex items-center min-h-11 px-3 py-2 text-sm border rounded-md ${
                                     activeSub
                                       ? 'bg-burgundy text-ivory border-burgundy font-medium'
                                       : 'bg-white/60 border-champagne/70 text-charcoal'
@@ -826,17 +856,11 @@ export function Header() {
                               );
                             })}
                           </div>
-                        ))}
-                      </div>
-                    )}
-
-                    {expanded && item.key === 'designers' && (
-                      <div className="woven-menu mt-1 mb-3 p-3 border-l-2 border-gold space-y-1.5">
-                        {approvedDesigners.slice(0, 4).map((des) => (
+                        )) : approvedDesigners.slice(0, 4).map((des) => (
                           <Link
                             key={des.id}
                             to={`/designers/${des.slug}`}
-                            className="block px-3 py-2 text-xs bg-white/60 border border-champagne/70 text-burgundy font-medium"
+                            className="flex items-center min-h-11 px-3 py-2 text-sm rounded-md bg-white/60 border border-champagne/70 text-burgundy font-medium"
                           >
                             {des.labelName} ({des.city})
                           </Link>
