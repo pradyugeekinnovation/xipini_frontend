@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 84 112" fill="none" stroke="#bf8e43">
+  <g id="flower">
+    <path d="M42 5 80 56 42 107 4 56Z M42 13 74 56 42 99 10 56Z"/>
+    <path d="M42 26 52 41 42 56 32 41Z M42 56 52 71 42 86 32 71Z M18 56 30 46 42 56 30 66Z M42 56 54 46 66 56 54 66Z"/>
+    <path fill="#bf8e43" d="M42 46 50 56 42 66 34 56Z M0 0H12L0 16Z M84 0H72L84 16Z M0 112H12L0 96Z M84 112H72L84 96Z"/>
+  </g>
+</svg>

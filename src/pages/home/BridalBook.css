@@ -1,0 +1,66 @@
+.bridal-book {
+  position: relative;
+  width: min(100%, 448px);
+  aspect-ratio: 4 / 5;
+  margin-inline: auto;
+  padding: 5px;
+  background: #f8ebd6;
+  box-shadow: 2px 2px #be9864, 4px 4px #f5e3c5, 6px 6px #b18251, 0 18px 36px #23000c55;
+}
+.bridal-print {
+  position: relative;
+  height: 100%;
+  perspective: 1300px;
+}
+.bridal-print img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  object-fit: cover;
+}
+.bridal-half, .bridal-leaf, .bridal-face {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 50%;
+}
+.bridal-half, .bridal-face { overflow: hidden; background: #f8ebd6; }
+.bridal-leaf {
+  left: 50%;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+}
+.bridal-face {
+  width: 100%;
+  backface-visibility: hidden;
+}
+.bridal-reverse { transform: rotateY(180deg); }
+.bridal-half img, .bridal-face img { width: 200%; }
+.bridal-face:not(.bridal-reverse) img { left: -100%; }
+.bridal-face::after, .bridal-half::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #26091488, #fff7de44 24%, transparent 72%);
+  opacity: 0;
+}
+.bridal-reverse::after, .bridal-half::after { transform: scaleX(-1); }
+.bridal-book[data-turning="true"] .bridal-leaf {
+  animation: bridal-turn 1.2s cubic-bezier(.4,.04,.25,1) forwards;
+}
+.bridal-book[data-turning="true"] :is(.bridal-face,.bridal-half)::after {
+  animation: bridal-shade 1.2s ease-in-out;
+}
+@keyframes bridal-turn {
+  from { transform: rotateY(0); }
+  to { transform: rotateY(-180deg); }
+}
+@keyframes bridal-shade {
+  0%, 100% { opacity: 0; }
+  42% { opacity: 1; }
+}
+@media (min-width: 1024px) {
+  .bridal-book { margin-inline: 0; }
+}

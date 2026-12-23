@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/jpeg" href="/images/xipini-logo.jpg" />
+    <title>xipini — Weaving Tradition. Wearing Elegance. | Assamese Mekhela Sador</title>
+    <meta
+      name="description"
+      content="xipini is a curated multi-designer luxury marketplace for authentic Assamese Mekhela Sador, Muga, Pat, Eri handloom, bridal couture, and bespoke weaving."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Noto+Sans+Bengali:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Poppins:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="preload" as="image" href="/images/xipini-logo.jpg" />
+    <style>
+      #opening-screen {
+        position: fixed; inset: 0; z-index: 2147483647;
+        display: grid; place-content: center; justify-items: center; gap: 20px;
+        background: radial-gradient(ellipse at center, #fffdf7, #f9efdc);
+        color: #60142d; font: 19px Georgia, serif; letter-spacing: .045em;
+      }
+      #opening-screen .opening-logo {
+        width: min(54vw, 208px); aspect-ratio: 1.75; overflow: hidden;
+        mix-blend-mode: multiply;
+      }
+      #opening-screen img {
+        width: 100%; height: 100%; object-fit: cover; transform: scale(1.12);
+      }
+      #opening-screen .opening-thread {
+        width: 148px; height: 2px; background: #dbc596; overflow: hidden;
+      }
+      #opening-screen .opening-thread::after {
+        content: ''; display: block; height: 100%;
+        background: linear-gradient(90deg, transparent, #be8839, #681832, #be8839, transparent);
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        #opening-screen .opening-logo { animation: opening-bloom 1.8s ease-in-out infinite alternate; }
+        #opening-screen .opening-thread::after { animation: opening-weave 1.35s ease-in-out infinite; }
+      }
+      @keyframes opening-bloom {
+        from { transform: scale(.93); opacity: .78; }
+        to { transform: scale(1); opacity: 1; }
+      }
+      @keyframes opening-weave {
+        from { transform: translateX(-100%); }
+        to { transform: translateX(100%); }
+      }
+    </style>
+  </head>
+  <body class="bg-ivory text-charcoal antialiased selection:bg-burgundy selection:text-ivory">
+    <div id="opening-screen" role="status">
+      <div class="opening-logo"><img src="/images/xipini-logo.jpg" alt="" fetchpriority="high" /></div>
+      <div class="opening-thread" aria-hidden="true"></div>
+      <span>Opening Xipini…</span>
+    </div>
+    <div id="root" inert></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
